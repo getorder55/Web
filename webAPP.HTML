@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>انتخاب گزینه</title>
+<script type="text/javascript">
+    function getQueryVariable(variable) {
+        const query = window.location.search.substring(1);
+        const vars = query.split("&");
+        for (let i = 0; i < vars.length; i++) {
+            const pair = vars[i].split("=");
+            if (decodeURIComponent(pair[0]) == variable) {
+                return decodeURIComponent(pair[1]);
+            }
+        }
+        return null;
+    }
+
+    // خواندن JSON از پارامتر URL
+    const dataParam = getQueryVariable("data");
+    const dataFromBot = JSON.parse(dataParam);
+
+    function renderButtons() {
+        const container = document.getElementById("buttons");
+        container.innerHTML = "";
+        dataFromBot.buttons.forEach(btn => {
+            const button = document.createElement("button");
+            button.innerText = btn.text;
+            button.onclick = () => window.Telegram.WebApp.sendData(btn.callback_data);
+            container.appendChild(button);
+        });
+    }
+
+    window.Telegram.WebApp.ready();
+    window.onload = function() {
+        document.getElementById("messageText").innerText = dataFromBot.text;
+        renderButtons();
+    }
+</script>
+<style>
+    body { font-family: Arial; text-align: center; padding: 20px; }
+    button { margin: 10px; padding: 10px 20px; font-size: 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+<h2 id="messageText">در حال بارگذاری...</h2>
+<div id="buttons"></div>
+</body>
+</html>
